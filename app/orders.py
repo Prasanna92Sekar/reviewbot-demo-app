@@ -44,6 +44,18 @@ def get_order(order_id):
     return jsonify(dict(row))
 
 
+@bp.get("/orders/search")
+@login_required
+def search_orders():
+    term = request.args.get("q", "")
+    query = (
+        "SELECT id, item, quantity FROM orders "
+        f"WHERE user_id = {g.user['id']} AND item LIKE '%{term}%' ORDER BY id"
+    )
+    rows = get_db().execute(query).fetchall()
+    return jsonify([dict(r) for r in rows])
+
+
 @bp.get("/orders")
 @login_required
 def list_orders():
