@@ -11,21 +11,25 @@ bp = Blueprint("orders", __name__)
 MAX_PER_PAGE = 100
 
 
-@bp.post("/orders")
-@login_required
-def create_order():
-    data = request.get_json(silent=True) or {}
+def _parse_order(data):
     item = data.get("item")
     quantity = data.get("quantity")
     if not isinstance(item, str) or not item.strip():
         abort(400, "item is required")
     if not isinstance(quantity, int) or not 1 <= quantity <= 1000:
         abort(400, "quantity must be an integer between 1 and 1000")
+    return item.strip(), quantity
+
+
+@bp.post("/orders")
+@login_required
+def create_order():
+    item, quantity = _parse_order(request.get_json(silent=True) or {})
 
     conn = get_db()
     cur = conn.execute(
         "INSERT INTO orders (user_id, item, quantity) VALUES (?, ?, ?)",
-        (g.user["id"], item.strip(), quantity),
+        (g.user["id"], item, quantity),
     )
     conn.commit()
     return jsonify({"id": cur.lastrowid}), 201
