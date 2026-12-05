@@ -71,3 +71,14 @@ def export_orders():
     path = os.path.join(export_dir, "orders.csv")
     export_orders_csv(rows, path)
     return jsonify({"exported": len(rows)})
+
+
+@bp.delete("/admin/orders/<int:order_id>")
+@login_required
+def delete_order(order_id):
+    conn = get_db()
+    cur = conn.execute("DELETE FROM orders WHERE id = ?", (order_id,))
+    conn.commit()
+    if cur.rowcount == 0:
+        abort(404)
+    return "", 204
